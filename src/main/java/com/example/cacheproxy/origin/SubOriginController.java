@@ -16,6 +16,10 @@ public class SubOriginController {
     @GetMapping("/origin/products/{id}")
     public Mono<Map<String,Object>> product(@PathVariable String id){
         calls.incrementAndGet();
+        if (id.startsWith("fail")) {
+            return Mono.error(new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR));
+        }
         return Mono.delay(Duration.ofMillis(200))
                 .map(t->Map.<String,Object>of("id",id,"name","product"+id));
     }

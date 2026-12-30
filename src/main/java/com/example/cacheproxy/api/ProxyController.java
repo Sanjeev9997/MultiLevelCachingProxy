@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
+import java.time.Duration;
 import java.util.concurrent.ConcurrentHashMap;
 
 @RestController
@@ -84,6 +85,8 @@ public class ProxyController {
     private Mono<ResponseEntity<byte[]>> loadFromOrigin(String key) {
         return inFlight.computeIfAbsent(key, k ->
                         loader.load(k)
+                                .timeout(Duration.ofSeconds(5))
+                                .doOnError(e -> System.err.println("Load failed for " + k + ": " + e))
                                 .doFinally(signal -> inFlight.remove(k))
                                 .cache())
                 .map(r -> reply(r, "MISS"));

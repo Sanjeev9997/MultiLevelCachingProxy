@@ -21,8 +21,9 @@ public class DistributedLoader {
     private static final Duration LOCK_TTL = Duration.ofSeconds(3);
     private static final Duration WAIT = Duration.ofMillis(50);
     private static final int MAX_ATTEMPTS = 50;
-    private static final RedisScript<Long> UNLOCK=RedisScript.of("if redis.call('get',KEYS[1])=ARGV then )" +
-            "return redis.call('del',KEYS[1]) else return 0 end");
+    private static final RedisScript<Long> UNLOCK = RedisScript.of(
+            "if redis.call('get', KEYS[1]) == ARGV[1] then "
+                    + "return redis.call('del', KEYS[1]) else return 0 end", Long.class);
     private final L1Cache l1;
     private final RedisL2Cache l2;
     private final OriginClient origin;

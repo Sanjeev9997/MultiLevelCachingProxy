@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: cacheproxy
+  data:
+    redis:
+      timeout: 500ms
+
+proxy:
+  origin-url: http://localhost:8080/origin
+  l1:
+    ttl: 10s
+    max-bytes: 67108864
+  l2:
+    ttl: 60s
+  soft-ttl: 30s
+  beta: 1.0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
